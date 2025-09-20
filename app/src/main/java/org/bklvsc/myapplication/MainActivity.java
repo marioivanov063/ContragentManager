@@ -1,5 +1,8 @@
 package org.bklvsc.myapplication;
 
+import static android.view.View.INVISIBLE;
+import static android.view.View.VISIBLE;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.SearchView;
@@ -11,30 +14,21 @@ import androidx.lifecycle.ViewModelProvider;
 
 import org.bklvsc.myapplication.databinding.ActivityMainBinding;
 
-import java.util.List;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
-
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private GetContragentsAdapter adapter;
     private ContragentViewModel contragentViewModel;
+    private boolean isSearchViewInitialized;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-    }
+        //binding.searchView.clearFocus();
+        binding.progressBar.setVisibility(VISIBLE);
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        binding.searchView.clearFocus();
         binding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -43,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public boolean onQueryTextChange(String newText) {
+                if(!isSearchViewInitialized) return isSearchViewInitialized = true;
                 contragentViewModel.filterContragents(newText);
                 return true;
             }
@@ -50,12 +45,7 @@ public class MainActivity extends AppCompatActivity {
 
         adapter = new GetContragentsAdapter((contragentInfo) -> {
             Intent intent = new Intent(MainActivity.this, DetailsContragentActivity.class);
-            intent.putExtra("id", contragentInfo.getId());
-            intent.putExtra("name", contragentInfo.getName());
-            intent.putExtra("address", contragentInfo.getAdress());
-            intent.putExtra("phone", contragentInfo.getPhone());
-            intent.putExtra("email", contragentInfo.getEmail());
-            intent.putExtra("bulstat", contragentInfo.getBulstat());
+            intent.putExtra("contragent-info", contragentInfo);
             startActivity(intent);
         });
 
@@ -64,7 +54,16 @@ public class MainActivity extends AppCompatActivity {
         binding.contragentList.setAdapter(adapter);
 
         contragentViewModel = new ViewModelProvider(this).get(ContragentViewModel.class);
-        contragentViewModel.allContragents.observe(this, adapter::setContragents);
         contragentViewModel.filteredContragents.observe(this, adapter::setContragents);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        contragentViewModel.getAllContragents().observe(this, (l) ->{
+            binding.progressBar.setVisibility(INVISIBLE);
+            adapter.setContragents(l);
+            binding.searchView.clearFocus();
+        });
     }
 }

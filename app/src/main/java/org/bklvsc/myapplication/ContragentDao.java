@@ -9,17 +9,19 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import retrofit2.Call;
+
 @Dao
 public interface ContragentDao {
-    @Query("SELECT * FROM contragentinfo WHERE isFavourite = 1")
-    LiveData<List<ContragentInfo>> getFavoriteContragents();
+    @Query("SELECT * FROM contragent_info WHERE id = :id")
+    ContragentInfo getContragentById(int id);
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insertContragents(List<ContragentInfo> contragents);
+    @Query("SELECT * FROM contragent_info")
+    List<ContragentInfo> getFavoriteContragents();
 
-    @Query("SELECT * FROM contragentinfo")
-    LiveData<List<ContragentInfo>> getAllContragents();
+    @Insert
+    long insertContragent(ContragentInfo contragents);
 
     @Delete
-    void removeContragentFromFavorites(ContragentInfo contragent);
+    int removeContragentFromFavorites(ContragentInfo contragent);
 }

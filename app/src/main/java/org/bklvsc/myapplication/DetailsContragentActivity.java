@@ -1,6 +1,7 @@
 package org.bklvsc.myapplication;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -33,6 +34,7 @@ public class DetailsContragentActivity extends AppCompatActivity {
         binding = ContragentDetailsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.toolbar.backArrow.setOnClickListener(view -> finish());
+
         viewModel = new ViewModelProvider(this).get(DetailsContragentViewModel.class);
         binding.saveChanges.setOnClickListener(v -> {
             viewModel.persistChanges(new ContragentInfo(
@@ -49,19 +51,24 @@ public class DetailsContragentActivity extends AppCompatActivity {
         });
 
         Intent intent = getIntent();
-        int id = intent.getIntExtra("id", 0);
-        //String id = intent.getStringExtra("id");
-        String name = intent.getStringExtra("name");
-        String address = intent.getStringExtra("address");
-        String phone = intent.getStringExtra("phone");
-        String email = intent.getStringExtra("email");
-        String bulstat = intent.getStringExtra("bulstat");
-        binding.IdContragent.setText(String.valueOf(id));
-        binding.nameTextContragent.setText(name);
-        binding.addressTextContragent.setText(address);
-        binding.phoneTextContragent.setText(phone);
-        binding.emailTextContragent.setText(email);
-        binding.bulstatTextContragent.setText(bulstat);
+
+        ContragentInfo contragentInfo;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+             contragentInfo = intent.getParcelableExtra("contragent-info", ContragentInfo.class);
+        else contragentInfo = intent.getParcelableExtra("contragent-info");
+
+        binding.toolbar.toggleFavorite.setOnClickListener(v -> {
+            viewModel.toggleFavorite(contragentInfo).observe(this, (result) ->{
+                Toast.makeText(this, result, Toast.LENGTH_SHORT).show();
+            });
+        });
+
+        binding.IdContragent.setText(String.valueOf(contragentInfo.getId()));
+        binding.nameTextContragent.setText(contragentInfo.getName());
+        binding.addressTextContragent.setText(contragentInfo.getAdress());
+        binding.phoneTextContragent.setText(contragentInfo.getPhone());
+        binding.emailTextContragent.setText(contragentInfo.getEmail());
+        binding.bulstatTextContragent.setText(contragentInfo.getBulstat());
     }
 
 }

@@ -1,28 +1,44 @@
 package org.bklvsc.myapplication;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import com.google.gson.annotations.SerializedName;
+/*By implementing Parcelable you define how an object write itself into a Parcel and how to reconstruct itself
+  from one.
 
-public class ContragentInfo {
-    @SerializedName("Name")
+ */
+@Entity(tableName = "contragent_info")
+public class ContragentInfo implements Parcelable {
+    @ColumnInfo(name = "name")
     private String Name;
-    @SerializedName("Phone")
+    @ColumnInfo(name = "phone")
     private String Phone;
-    @SerializedName("Id")
+    @ColumnInfo(name = "id")
+    @PrimaryKey
     private int Id;
-    @SerializedName("Adress")
+    @ColumnInfo(name = "address")
     private String Adress;
-    @SerializedName("Bulstat")
+    @ColumnInfo(name = "bulstat")
     private String Bulstat;
-    @SerializedName("Email")
+    @ColumnInfo(name = "email")
     private String Email;
     //private boolean isFavourite;
 
-
-
+    //Constructor called when an object is deserialized from a Parcel (called to retrieve the object)
+    protected ContragentInfo(Parcel in){
+        this.Name = in.readString();
+        this.Email = in.readString();
+        this.Phone = in.readString();
+        this.Adress = in.readString();
+        this.Bulstat = in.readString();
+        this.Id = in.readInt();
+    }
     public ContragentInfo(String address, String phone, String name, int id, String email, String bulstat) {
         Adress = address;
         Phone = phone;
@@ -34,6 +50,36 @@ public class ContragentInfo {
     }
 
     public ContragentInfo() {}
+
+    @Override
+    public int describeContents(){
+        return 0;
+    }
+
+    /*Creates the Parcel to be sent. The order in which the properties are written matters when the passed
+      object is reconstructed from the parcel
+     */
+    @Override
+    public void writeToParcel(Parcel dest, int var2){
+        dest.writeString(getName());
+        dest.writeString(getEmail());
+        dest.writeString(getPhone());
+        dest.writeString(getAdress());
+        dest.writeString(getBulstat());
+        dest.writeInt(getId());
+    }
+    //The CREATOR is a special static field that Android uses when reconstructing your object.
+    public static final Creator<ContragentInfo> CREATOR = new Creator<ContragentInfo>() {
+        @Override
+        public ContragentInfo createFromParcel(Parcel parcel) {
+            return new ContragentInfo(parcel);
+        }
+
+        @Override
+        public ContragentInfo[] newArray(int i) {
+            return new ContragentInfo[i];
+        }
+    };
 
 
     public String getAdress() {
