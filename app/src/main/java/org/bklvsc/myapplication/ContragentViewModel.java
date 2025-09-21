@@ -13,26 +13,34 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class ContragentViewModel extends AndroidViewModel {
     private final ContragentRepository repository;
-    private LiveData<List<ContragentInfo>> allContragents;
+    private MutableLiveData<List<ContragentInfo>> allContragents;
     private MutableLiveData<List<ContragentInfo>> filteredContragents;
     private Handler handler;
-    //Last filter runnable added to the queue
+    //Last filter runnable added to the queue of tasks executed by the main thread
     private FilterRunnable currentFilterRunnable;
+    private Executor executor;
 
 
     public ContragentViewModel(Application application) {
         super(application);
         repository = new ContragentRepository(ApiClient.getConnection(), application);
         filteredContragents = new MutableLiveData<>();
+        allContragents = new MutableLiveData<>();
         this.handler = new Handler(Looper.getMainLooper());
+        this.executor = Executors.newSingleThreadExecutor();
     }
 
     public LiveData<List<ContragentInfo>> getAllContragents(){
-        allContragents = repository.getContragents();
         return allContragents;
+    }
+
+    public void retrieveAllContragents(){
+        executor.execute(() -> allContragents.postValue(repository.getContragents()));
     }
 
     public LiveData<List<ContragentInfo>> getFilteredContragents() {

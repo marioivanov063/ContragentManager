@@ -5,6 +5,8 @@ import android.app.Application;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import retrofit2.Call;
@@ -17,9 +19,19 @@ public class ContragentRepository extends Repository{
         super(application.getApplicationContext());
     }
 
-    public MutableLiveData<List<ContragentInfo>> getContragents() {
-        MutableLiveData<List<ContragentInfo>> data = new MutableLiveData<>();
-        apiService.getContragents().enqueue(new Callback<List<ContragentInfo>>() {
+    public List<ContragentInfo> getContragents() {
+        List<ContragentInfo> infos = new ArrayList<>();
+        try {
+            Response<List<ContragentInfo>> response = apiService.getContragents().execute();
+            if(response.isSuccessful() && response.body() != null) return response.body();
+            //Should return the error otherwise
+
+        } catch (IOException e) {
+            infos = appDB.contragentDao().getFavoriteContragents();
+            return infos;
+        }
+        return infos;
+        /*apiService.getContragents().enqueue(new Callback<List<ContragentInfo>>() {
             @Override
             public void onResponse(Call<List<ContragentInfo>> call, Response<List<ContragentInfo>> response) {
                 if(response.isSuccessful()) {
@@ -35,8 +47,7 @@ public class ContragentRepository extends Repository{
                     data.postValue(infos);
                 });
             }
-        });
-        return data;
+        });*/
     }
 
     public LiveData<Boolean> updateContragent(ContragentInfo contragentInfo){

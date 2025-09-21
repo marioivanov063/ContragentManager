@@ -60,15 +60,17 @@ public class MainActivity extends AppCompatActivity {
 
         contragentViewModel = new ViewModelProvider(this).get(ContragentViewModel.class);
         contragentViewModel.getFilteredContragents().observe(this, adapter::setContragents);
-    }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
         contragentViewModel.getAllContragents().observe(this, (l) ->{
             binding.progressBar.setVisibility(INVISIBLE);
             adapter.setContragents(l);
             binding.searchView.clearFocus();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        contragentViewModel.retrieveAllContragents();
     }
 }
