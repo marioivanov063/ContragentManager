@@ -6,17 +6,21 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {ContragentInfo.class}, version = 2)
-public abstract class ContragentsDb extends RoomDatabase {
-    public abstract ContragentDao contragentDao();
-    private volatile static ContragentsDb DB_INSTANCE;
+import org.bklvsc.myapplication.auth.User;
+import org.bklvsc.myapplication.auth.UserDao;
 
-    public static ContragentsDb getDbInstance(Context context){
+@Database(entities = {ContragentInfo.class, User.class}, version = 2)
+public abstract class AppDB extends RoomDatabase {
+    public abstract ContragentDao contragentDao();
+    public abstract UserDao userDao();
+    private volatile static AppDB DB_INSTANCE;
+
+    public static AppDB getDbInstance(Context context){
         if(DB_INSTANCE == null) {
-            synchronized(ContragentsDb.class){
+            synchronized(AppDB.class){
                 if(DB_INSTANCE == null)
                     DB_INSTANCE = Room
-                            .databaseBuilder(context, ContragentsDb.class, "Favorites_db")
+                            .databaseBuilder(context, AppDB.class, "Favorites_db")
                             .fallbackToDestructiveMigration()
                             .build();
             }

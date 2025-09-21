@@ -21,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isSearchViewInitialized;
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

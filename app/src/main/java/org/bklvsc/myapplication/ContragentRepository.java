@@ -31,7 +31,7 @@ public class ContragentRepository extends Repository{
             @Override
             public void onFailure(Call<List<ContragentInfo>> call, Throwable t) {
                 readTaskExecutor.execute(() -> {
-                    List<ContragentInfo> infos = contragentsDb.contragentDao().getFavoriteContragents();
+                    List<ContragentInfo> infos = appDB.contragentDao().getFavoriteContragents();
                     data.postValue(infos);
                 });
             }
@@ -58,7 +58,7 @@ public class ContragentRepository extends Repository{
     public LiveData<Boolean> addContragentToFavorites(ContragentInfo info){
         MutableLiveData<Boolean> isAdded = new MutableLiveData<>();
         writeTaskExecutor.execute(() ->{
-            long added = contragentsDb.contragentDao().insertContragent(info);
+            long added = appDB.contragentDao().insertContragent(info);
             if(added != -1) isAdded.postValue(true);
             else isAdded.postValue(false);
         });
@@ -68,25 +68,24 @@ public class ContragentRepository extends Repository{
     public LiveData<Boolean> removeContragentFromFavorites(ContragentInfo info){
         MutableLiveData<Boolean> isRemoved = new MutableLiveData<>();
         writeTaskExecutor.execute(() ->{
-            int removed = contragentsDb.contragentDao().removeContragentFromFavorites(info);
+            int removed = appDB.contragentDao().removeContragentFromFavorites(info);
             if(removed > 0) isRemoved.postValue(true);
             else isRemoved.postValue(false);
         });
         return isRemoved;
     }
 
-    @Override
     public LiveData<String> toggleFavorite(ContragentInfo info) {
         MutableLiveData<String> toggle = new MutableLiveData<>();
         writeTaskExecutor.execute(() ->{
-            ContragentInfo contragent = contragentsDb.contragentDao().getContragentById(info.getId());
+            ContragentInfo contragent = appDB.contragentDao().getContragentById(info.getId());
             if(contragent == null) {
-                long id = contragentsDb.contragentDao().insertContragent(info);
+                long id = appDB.contragentDao().insertContragent(info);
                 if (id != -1) toggle.postValue("Added successfully");
                 else toggle.postValue("Unable to add");
             }
             else{
-                int nRemoved = contragentsDb.contragentDao().removeContragentFromFavorites(info);
+                int nRemoved = appDB.contragentDao().removeContragentFromFavorites(info);
                 if (nRemoved > 0) toggle.postValue("Removed successfully");
                 else toggle.postValue("Unable to add");
             }

@@ -36,7 +36,7 @@ public class ContragentViewModel extends AndroidViewModel {
         for(ContragentInfo c : Objects.requireNonNull(allContragents.getValue())) {
             String cName = c.getName();
             boolean v = c.getName().toLowerCase(Locale.ROOT).contains(name.toLowerCase(Locale.ROOT));
-            if (c.getName().toLowerCase(Locale.ROOT).contains(name.toLowerCase(Locale.ROOT))) filteredInfo.add(c);
+            if (c.getName().toLowerCase().contains(name.toLowerCase())) filteredInfo.add(c);
         }
         filteredContragents.postValue(filteredInfo);
     }

@@ -11,15 +11,11 @@ import java.util.concurrent.Executors;
 
 public abstract class Repository {
     protected static ContragentService apiService = ApiClient.getConnection();
-    protected static ContragentsDb contragentsDb;
+    protected static AppDB appDB;
     protected static Executor readTaskExecutor = Executors.newFixedThreadPool(5);
     protected  static Executor writeTaskExecutor = Executors.newSingleThreadExecutor();
 
     public Repository(Context context){
-        contragentsDb = ContragentsDb.getDbInstance(context);
+        appDB = AppDB.getDbInstance(context);
     }
-
-    public abstract MutableLiveData<List<ContragentInfo>> getContragents();
-    public abstract LiveData<Boolean> updateContragent(ContragentInfo contragentInfo);
-    public abstract LiveData<String> toggleFavorite(ContragentInfo info);
 }
