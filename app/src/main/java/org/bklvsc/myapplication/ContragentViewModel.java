@@ -1,6 +1,8 @@
 package org.bklvsc.myapplication;
 
 import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
@@ -12,18 +14,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
-
 public class ContragentViewModel extends AndroidViewModel {
     private final ContragentRepository repository;
     private LiveData<List<ContragentInfo>> allContragents;
-    MutableLiveData<List<ContragentInfo>> filteredContragents;
+    private MutableLiveData<List<ContragentInfo>> filteredContragents;
+    private Handler handler;
+    //Last filter runnable added to the queue
+    private FilterRunnable currentFilterRunnable;
+
 
     public ContragentViewModel(Application application) {
         super(application);
         repository = new ContragentRepository(ApiClient.getConnection(), application);
         filteredContragents = new MutableLiveData<>();
+        this.handler = new Handler(Looper.getMainLooper());
     }
 
     public LiveData<List<ContragentInfo>> getAllContragents(){
@@ -31,14 +35,33 @@ public class ContragentViewModel extends AndroidViewModel {
         return allContragents;
     }
 
-    public void filterContragents(String name){
-        List<ContragentInfo> filteredInfo = new ArrayList<>();
-        for(ContragentInfo c : Objects.requireNonNull(allContragents.getValue())) {
-            String cName = c.getName();
-            boolean v = c.getName().toLowerCase(Locale.ROOT).contains(name.toLowerCase(Locale.ROOT));
-            if (c.getName().toLowerCase().contains(name.toLowerCase())) filteredInfo.add(c);
+    public LiveData<List<ContragentInfo>> getFilteredContragents() {
+        return filteredContragents;
+    }
+
+    //Debouncing technique
+    public void doFiltering(String newText){
+        if(currentFilterRunnable != null) handler.removeCallbacks(currentFilterRunnable);
+        currentFilterRunnable = new FilterRunnable(newText);
+        handler.postDelayed(currentFilterRunnable, 200);
+    }
+
+    class FilterRunnable implements Runnable{
+        private String name;
+
+        public FilterRunnable(String name){
+            this.name = name;
         }
-        filteredContragents.postValue(filteredInfo);
+        @Override
+        public void run() {
+            List<ContragentInfo> filteredInfo = new ArrayList<>();
+            for(ContragentInfo c : Objects.requireNonNull(allContragents.getValue())) {
+                String cName = c.getName();
+                boolean v = c.getName().toLowerCase().contains(name.toLowerCase());
+                if (c.getName().toLowerCase().contains(name.toLowerCase())) filteredInfo.add(c);
+            }
+            filteredContragents.postValue(filteredInfo);
+        }
     }
 
 }

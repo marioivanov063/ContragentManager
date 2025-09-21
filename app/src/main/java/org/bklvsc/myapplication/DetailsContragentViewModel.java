@@ -19,7 +19,6 @@ public class DetailsContragentViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> toggleFavorite(ContragentInfo info){
-
         return repository.toggleFavorite(info);
     }
 

@@ -5,6 +5,8 @@ import static android.view.View.VISIBLE;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.SearchView;
 import android.widget.Toast;
 
@@ -14,13 +16,15 @@ import androidx.lifecycle.ViewModelProvider;
 
 import org.bklvsc.myapplication.databinding.ActivityMainBinding;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private GetContragentsAdapter adapter;
     private ContragentViewModel contragentViewModel;
     private boolean isSearchViewInitialized;
-
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextChange(String newText) {
                 if(!isSearchViewInitialized) return isSearchViewInitialized = true;
-                contragentViewModel.filterContragents(newText);
+                contragentViewModel.doFiltering(newText);
                 return true;
             }
         });
@@ -55,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
         binding.contragentList.setAdapter(adapter);
 
         contragentViewModel = new ViewModelProvider(this).get(ContragentViewModel.class);
-        contragentViewModel.filteredContragents.observe(this, adapter::setContragents);
+        contragentViewModel.getFilteredContragents().observe(this, adapter::setContragents);
     }
 
     @Override
