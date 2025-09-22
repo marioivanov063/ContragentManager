@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,10 +19,13 @@ import java.util.concurrent.Executors;
 
 public class ContragentViewModel extends AndroidViewModel {
     private final ContragentRepository repository;
-    private MutableLiveData<List<ContragentInfo>> allContragents;
+    private MutableLiveData<List<ContragentInfo>> loadedContragents;
     private MutableLiveData<List<ContragentInfo>> filteredContragents;
+    private MutableLiveData<String> errorFetchingContragents;
     private Handler handler;
-    //Last filter runnable added to the queue of tasks executed by the main thread
+    //represents the current state
+    private MutableLiveData<Boolean> isFavoritesToggled;
+    //Last filter runnable added to the queue of tasks to be executed by the main thread
     private FilterRunnable currentFilterRunnable;
     private Executor executor;
 
@@ -30,17 +34,54 @@ public class ContragentViewModel extends AndroidViewModel {
         super(application);
         repository = new ContragentRepository(ApiClient.getConnection(), application);
         filteredContragents = new MutableLiveData<>();
-        allContragents = new MutableLiveData<>();
+        isFavoritesToggled = new MutableLiveData<>(false);
+        loadedContragents = new MutableLiveData<>();
+        errorFetchingContragents = new MutableLiveData<>();
         this.handler = new Handler(Looper.getMainLooper());
         this.executor = Executors.newSingleThreadExecutor();
     }
 
-    public LiveData<List<ContragentInfo>> getAllContragents(){
-        return allContragents;
+    public LiveData<List<ContragentInfo>> getLoadedContragents(){
+        return loadedContragents;
     }
 
-    public void retrieveAllContragents(){
-        executor.execute(() -> allContragents.postValue(repository.getContragents()));
+    public LiveData<String> getErrorFetchingContragents() {
+        return errorFetchingContragents;
+    }
+
+    public LiveData<Boolean> getIsFavoritesToggled() {
+        return isFavoritesToggled;
+    }
+
+    public void retrieveContragents(boolean onStartUp){
+        executor.execute(() -> {
+            /*
+            getContragents(true) -> retrieve favorites
+            getContragents(false) -> retrieve all
+             */
+            RetrieveContragentsResult res =
+                    repository.getContragents(onStartUp ? isFavoritesToggled.getValue() : !isFavoritesToggled.getValue());
+            if(res.getError() != null){
+                if(res.getError() instanceof ApiException) errorFetchingContragents.postValue(res.getError().getMessage());
+                else errorFetchingContragents.postValue("Unable to fetch favorite contragents");
+            }
+            else {
+                loadedContragents.postValue(res.getContragents());
+                errorFetchingContragents.postValue("");
+            }
+            isFavoritesToggled.postValue(res.getFavoriteToggle());
+
+            /*if(res.getContragents() != null) {
+                isFavoritesToggled.postValue(res.getFavoriteToggle());
+                loadedContragents.postValue(res.getContragents());
+            }
+            else{
+                if(res.getError() instanceof IOException) errorFetchingContragents.postValue("Unable to fetch from API");
+                else{
+                    errorFetchingContragents.postValue("Unable to fetch from favorites");
+                }
+            }*/
+        });
     }
 
     public LiveData<List<ContragentInfo>> getFilteredContragents() {
@@ -63,7 +104,7 @@ public class ContragentViewModel extends AndroidViewModel {
         @Override
         public void run() {
             List<ContragentInfo> filteredInfo = new ArrayList<>();
-            for(ContragentInfo c : Objects.requireNonNull(allContragents.getValue())) {
+            for(ContragentInfo c : Objects.requireNonNull(loadedContragents.getValue())) {
                 String cName = c.getName();
                 boolean v = c.getName().toLowerCase().contains(name.toLowerCase());
                 if (c.getName().toLowerCase().contains(name.toLowerCase())) filteredInfo.add(c);

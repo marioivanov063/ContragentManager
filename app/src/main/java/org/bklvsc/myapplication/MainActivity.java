@@ -11,6 +11,7 @@ import android.widget.SearchView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -60,17 +61,25 @@ public class MainActivity extends AppCompatActivity {
 
         contragentViewModel = new ViewModelProvider(this).get(ContragentViewModel.class);
         contragentViewModel.getFilteredContragents().observe(this, adapter::setContragents);
-
-        contragentViewModel.getAllContragents().observe(this, (l) ->{
+        contragentViewModel.getErrorFetchingContragents().observe(this, binding.errorTxt::setText);
+        contragentViewModel.getIsFavoritesToggled().observe(this, (v) -> {
+            if(v) binding.favorites.setColorFilter(ContextCompat.getColor(this, R.color.red));
+            else binding.favorites.setColorFilter(ContextCompat.getColor(this, R.color.black));
+        });
+        contragentViewModel.getLoadedContragents().observe(this, (l) ->{
             binding.progressBar.setVisibility(INVISIBLE);
             adapter.setContragents(l);
             binding.searchView.clearFocus();
+        });
+
+        binding.favorites.setOnClickListener((v) -> {
+            contragentViewModel.retrieveContragents(false);
         });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        contragentViewModel.retrieveAllContragents();
+        contragentViewModel.retrieveContragents(true);
     }
 }

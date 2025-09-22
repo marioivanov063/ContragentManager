@@ -20,7 +20,7 @@ public interface ContragentDao {
     List<ContragentInfo> getFavoriteContragents();
 
     @Insert
-    long insertContragent(ContragentInfo contragents);
+    long insertContragentInFavorites(ContragentInfo contragents);
 
     @Delete
     int removeContragentFromFavorites(ContragentInfo contragent);

@@ -19,18 +19,40 @@ public class ContragentRepository extends Repository{
         super(application.getApplicationContext());
     }
 
-    public List<ContragentInfo> getContragents() {
-        List<ContragentInfo> infos = new ArrayList<>();
+    private RetrieveContragentsResult getFavoriteContragents(){
         try {
-            Response<List<ContragentInfo>> response = apiService.getContragents().execute();
-            if(response.isSuccessful() && response.body() != null) return response.body();
-            //Should return the error otherwise
-
-        } catch (IOException e) {
-            infos = appDB.contragentDao().getFavoriteContragents();
-            return infos;
+            List<ContragentInfo> infos = appDB.contragentDao().getFavoriteContragents();
+            RetrieveContragentsResult res = new RetrieveContragentsResult(infos, true);
+            return res;
+        }catch (Exception e){
+            return new RetrieveContragentsResult(e, true);
         }
-        return infos;
+    }
+
+    private RetrieveContragentsResult getAllContragents() throws IOException, ApiException {
+        Response<List<ContragentInfo>> response = apiService.getContragents().execute();
+        if(!response.isSuccessful()){
+            if(response.errorBody() != null) throw new ApiException(response.errorBody().string());
+            else throw new ApiException("Could not connect to api");
+        }
+        return new RetrieveContragentsResult(response.body(), false);
+    }
+
+    //For main activity
+    public RetrieveContragentsResult getContragents(boolean favorites) {
+        RetrieveContragentsResult res;
+        if (favorites){
+            res = getFavoriteContragents();
+            return res;
+        }
+        try {
+            res = getAllContragents();
+        } catch (IOException e) {
+            res = getFavoriteContragents();
+        }catch (ApiException a){
+            res = new RetrieveContragentsResult(a, false);
+        }
+        return res;
         /*apiService.getContragents().enqueue(new Callback<List<ContragentInfo>>() {
             @Override
             public void onResponse(Call<List<ContragentInfo>> call, Response<List<ContragentInfo>> response) {
@@ -66,39 +88,20 @@ public class ContragentRepository extends Repository{
         return r;
     }
 
-    public LiveData<Boolean> addContragentToFavorites(ContragentInfo info){
-        MutableLiveData<Boolean> isAdded = new MutableLiveData<>();
-        writeTaskExecutor.execute(() ->{
-            long added = appDB.contragentDao().insertContragent(info);
-            if(added != -1) isAdded.postValue(true);
-            else isAdded.postValue(false);
-        });
-        return isAdded;
-    }
-
-    public LiveData<Boolean> removeContragentFromFavorites(ContragentInfo info){
-        MutableLiveData<Boolean> isRemoved = new MutableLiveData<>();
-        writeTaskExecutor.execute(() ->{
-            int removed = appDB.contragentDao().removeContragentFromFavorites(info);
-            if(removed > 0) isRemoved.postValue(true);
-            else isRemoved.postValue(false);
-        });
-        return isRemoved;
-    }
 
     public LiveData<String> toggleFavorite(ContragentInfo info) {
         MutableLiveData<String> toggle = new MutableLiveData<>();
         writeTaskExecutor.execute(() ->{
             ContragentInfo contragent = appDB.contragentDao().getContragentById(info.getId());
             if(contragent == null) {
-                long id = appDB.contragentDao().insertContragent(info);
+                long id = appDB.contragentDao().insertContragentInFavorites(info);
                 if (id != -1) toggle.postValue("Added successfully");
                 else toggle.postValue("Unable to add");
             }
             else{
                 int nRemoved = appDB.contragentDao().removeContragentFromFavorites(info);
                 if (nRemoved > 0) toggle.postValue("Removed successfully");
-                else toggle.postValue("Unable to add");
+                else toggle.postValue("Unable to remove");
             }
         });
         return toggle;
