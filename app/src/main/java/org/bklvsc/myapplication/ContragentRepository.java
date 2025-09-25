@@ -18,7 +18,7 @@ public class ContragentRepository extends Repository{
         super(application.getApplicationContext());
     }
 
-    private RetrieveContragentsResult getFavoriteContragents(){
+    public RetrieveContragentsResult getFavoriteContragents(){
         try {
             List<ContragentInfo> infos = appDB.contragentDao().getFavoriteContragents();
             RetrieveContragentsResult res = new RetrieveContragentsResult(infos, true);
@@ -28,17 +28,19 @@ public class ContragentRepository extends Repository{
         }
     }
 
-    private RetrieveContragentsResult getAllContragents() throws IOException, ApiException {
-        Response<List<ContragentInfo>> response = apiService.getContragents().execute();
-        if(!response.isSuccessful()){
-            if(response.errorBody() != null) throw new ApiException(response.errorBody().string());
-            else throw new ApiException("Could not connect to api");
+    public RetrieveContragentsResult getAllContragents(){
+        Response<List<ContragentInfo>> response = null;
+        try {
+            response = apiService.getContragents().execute();
+            if(!response.isSuccessful()) return new RetrieveContragentsResult(new ApiException(String.valueOf(response.code())), false);
+        } catch (IOException e) {
+            return new RetrieveContragentsResult(e,false);
         }
         return new RetrieveContragentsResult(response.body(), false);
     }
 
     //For main activity
-    public RetrieveContragentsResult getContragents(boolean favorites) {
+    /*public RetrieveContragentsResult getContragents(boolean favorites) {
         RetrieveContragentsResult res;
         if (favorites){
             res = getFavoriteContragents();
@@ -68,8 +70,8 @@ public class ContragentRepository extends Repository{
                     data.postValue(infos);
                 });
             }
-        });*/
-    }
+        });
+    }*/
 
     public UpdateContragentResult updateContragent(ContragentInfo contragentInfo){
         UpdateContragentRequest request = new UpdateContragentRequest(contragentInfo);

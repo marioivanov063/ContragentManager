@@ -66,13 +66,13 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.favorites.setOnClickListener((v) -> {
-            contragentViewModel.retrieveContragents(false);
+            contragentViewModel.toggleFavorites();
         });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        contragentViewModel.retrieveContragents(true);
+        contragentViewModel.retrieveContragents();
     }
 }

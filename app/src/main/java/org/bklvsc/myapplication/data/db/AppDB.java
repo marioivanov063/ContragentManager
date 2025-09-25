@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase;
 
 import org.bklvsc.myapplication.ContragentInfo;
 import org.bklvsc.myapplication.auth.User;
-import org.bklvsc.myapplication.data.db.dao.UserDao;
+import org.bklvsc.myapplication.auth.UserDao;
 import org.bklvsc.myapplication.update_contragent.ContragentDao;
 
 @Database(entities = {ContragentInfo.class, User.class}, version = 2)

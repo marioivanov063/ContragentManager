@@ -52,13 +52,30 @@ public class ContragentViewModel extends AndroidViewModel {
         return isFavoritesToggled;
     }
 
-    public void retrieveContragents(boolean onStartUp){
+    public void toggleFavorites(){
+        isFavoritesToggled.setValue(Boolean.FALSE.equals(isFavoritesToggled.getValue()));
+        retrieveContragents();
+    }
+
+    public void retrieveContragents() {
         executor.execute(() -> {
             /*
             getContragents(true) -> retrieve favorites
             getContragents(false) -> retrieve all
              */
-            RetrieveContragentsResult res =
+            //boolean fetchFavorites = onStartUp ? Boolean.TRUE.equals(isFavoritesToggled.getValue()) : Boolean.FALSE.equals(isFavoritesToggled.getValue());
+            RetrieveContragentsResult res;
+            if (Boolean.TRUE.equals(isFavoritesToggled.getValue()))
+                res = repository.getFavoriteContragents();
+            else res = repository.getAllContragents();
+            if (res.getContragents() != null) loadedContragents.postValue(res.getContragents());
+            else errorFetchingContragents.postValue("Unable to fetch favorites");
+        });
+
+    }
+
+
+            /*RetrieveContragentsResult res =
                     repository.getContragents(onStartUp ? isFavoritesToggled.getValue() : !isFavoritesToggled.getValue());
             if(res.getError() != null){
                 if(res.getError() instanceof ApiException) errorFetchingContragents.postValue(res.getError().getMessage());
@@ -68,7 +85,7 @@ public class ContragentViewModel extends AndroidViewModel {
                 loadedContragents.postValue(res.getContragents());
                 errorFetchingContragents.postValue("");
             }
-            isFavoritesToggled.postValue(res.getFavoriteToggle());
+            isFavoritesToggled.postValue(res.getFavoriteToggle());*/
 
             /*if(res.getContragents() != null) {
                 isFavoritesToggled.postValue(res.getFavoriteToggle());
@@ -80,8 +97,7 @@ public class ContragentViewModel extends AndroidViewModel {
                     errorFetchingContragents.postValue("Unable to fetch from favorites");
                 }
             }*/
-        });
-    }
+
 
     public LiveData<List<ContragentInfo>> getFilteredContragents() {
         return filteredContragents;
