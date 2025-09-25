@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".DetailsContragentActivity"
+            android:name=".update_contragent.DetailsContragentActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

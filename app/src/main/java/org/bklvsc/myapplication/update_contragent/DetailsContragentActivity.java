@@ -1,22 +1,14 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.update_contragent;
 
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.bklvsc.myapplication.databinding.ActivityMainBinding;
+import org.bklvsc.myapplication.ContragentInfo;
 import org.bklvsc.myapplication.databinding.ContragentDetailsBinding;
 
 public class DetailsContragentActivity extends AppCompatActivity {
@@ -44,10 +36,11 @@ public class DetailsContragentActivity extends AppCompatActivity {
                     Integer.parseInt(binding.IdContragent.getText().toString()),
                     binding.emailTextContragent.getText().toString(),
                     binding.bulstatTextContragent.getText().toString()
-            )).observe(this, (value) -> {
-                if(value) Toast.makeText(this, "Updated successfully", Toast.LENGTH_SHORT).show();
-                else Toast.makeText(this, "Something went wrong", Toast.LENGTH_SHORT).show();
-            });
+            ));
+        });
+
+        viewModel.getUpdateResult().observe(this, (v) -> {
+            Toast.makeText(this, v, Toast.LENGTH_SHORT).show();
         });
 
         Intent intent = getIntent();
@@ -58,9 +51,11 @@ public class DetailsContragentActivity extends AppCompatActivity {
         else contragentInfo = intent.getParcelableExtra("contragent-info");
 
         binding.toolbar.toggleFavorite.setOnClickListener(v -> {
-            viewModel.toggleFavorite(contragentInfo).observe(this, (result) ->{
-                Toast.makeText(this, result, Toast.LENGTH_SHORT).show();
-            });
+            viewModel.toggleFavorite(contragentInfo);
+        });
+
+        viewModel.getToggleFavoriteResult().observe(this, (v) -> {
+            Toast.makeText(this, v, Toast.LENGTH_SHORT).show();
         });
 
         binding.IdContragent.setText(String.valueOf(contragentInfo.getId()));

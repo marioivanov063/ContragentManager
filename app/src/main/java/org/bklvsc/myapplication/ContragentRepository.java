@@ -5,6 +5,9 @@ import android.app.Application;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import org.bklvsc.myapplication.update_contragent.ToggleFavoriteResult;
+import org.bklvsc.myapplication.update_contragent.UpdateContragentResult;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,38 +75,32 @@ public class ContragentRepository extends Repository{
         });*/
     }
 
-    public LiveData<Boolean> updateContragent(ContragentInfo contragentInfo){
-        MutableLiveData<Boolean> r = new MutableLiveData<>();
+    public UpdateContragentResult updateContragent(ContragentInfo contragentInfo){
         UpdateContragentRequest request = new UpdateContragentRequest(contragentInfo);
-        apiService.updateContragent(request).enqueue(new Callback<Boolean>() {
-             @Override
-             public void onResponse(Call<Boolean> call, Response<Boolean> response) {
-                 if(response.isSuccessful()) r.postValue(true);
-             }
-             @Override
-             public void onFailure(Call<Boolean> call, Throwable t) {
-                 r.postValue(false);
-             }
-         });
-        return r;
+        try {
+            Response<Boolean> response = apiService.updateContragent(request).execute();
+            if(response.isSuccessful()){
+                appDB.contragentDao().updateContragentInFavorites(contragentInfo);
+                return UpdateContragentResult.UPDATE_SUCCESSFUL;
+            }
+            return UpdateContragentResult.UPDATE_FAILED;
+        } catch (IOException e) {
+            return UpdateContragentResult.UPDATE_FAILED;
+        }
     }
 
 
-    public LiveData<String> toggleFavorite(ContragentInfo info) {
-        MutableLiveData<String> toggle = new MutableLiveData<>();
-        writeTaskExecutor.execute(() ->{
-            ContragentInfo contragent = appDB.contragentDao().getContragentById(info.getId());
-            if(contragent == null) {
-                long id = appDB.contragentDao().insertContragentInFavorites(info);
-                if (id != -1) toggle.postValue("Added successfully");
-                else toggle.postValue("Unable to add");
-            }
-            else{
-                int nRemoved = appDB.contragentDao().removeContragentFromFavorites(info);
-                if (nRemoved > 0) toggle.postValue("Removed successfully");
-                else toggle.postValue("Unable to remove");
-            }
-        });
-        return toggle;
+    public ToggleFavoriteResult toggleFavorite(ContragentInfo info) {
+        ContragentInfo contragent = appDB.contragentDao().getContragentById(info.getId());
+        if(contragent == null) {
+            long id = appDB.contragentDao().insertContragentInFavorites(info);
+            if (id != -1) return new ToggleFavoriteResult("Added successfully");
+            else return new ToggleFavoriteResult("Unable to add");
+        }
+        else{
+            int nRemoved = appDB.contragentDao().removeContragentFromFavorites(info);
+            if (nRemoved > 0)  return new ToggleFavoriteResult("Removed successfully");
+            else return new ToggleFavoriteResult("Unable to add");
+        }
     }
 }

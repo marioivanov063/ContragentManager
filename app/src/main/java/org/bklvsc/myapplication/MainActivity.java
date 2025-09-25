@@ -5,21 +5,14 @@ import static android.view.View.VISIBLE;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.widget.SearchView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import org.bklvsc.myapplication.databinding.ActivityMainBinding;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import org.bklvsc.myapplication.update_contragent.DetailsContragentActivity;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;

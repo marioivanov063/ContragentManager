@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.bklvsc.myapplication.DetailsContragentActivity;
 import org.bklvsc.myapplication.MainActivity;
 import org.bklvsc.myapplication.databinding.ActivityLoginBinding;
 
