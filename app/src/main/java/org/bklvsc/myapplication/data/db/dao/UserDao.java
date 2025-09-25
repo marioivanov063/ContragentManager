@@ -1,8 +1,10 @@
-package org.bklvsc.myapplication.auth;
+package org.bklvsc.myapplication.data.db.dao;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
+
+import org.bklvsc.myapplication.auth.User;
 
 @Dao
 public interface UserDao {

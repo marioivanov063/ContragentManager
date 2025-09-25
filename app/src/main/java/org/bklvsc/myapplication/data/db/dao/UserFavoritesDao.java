@@ -1,12 +1,14 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.data.db.dao;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+
+import org.bklvsc.myapplication.ContragentInfo;
+import org.bklvsc.myapplication.UserFavorites;
 
 import java.util.List;
 

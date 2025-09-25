@@ -2,18 +2,14 @@ package org.bklvsc.myapplication;
 
 import android.app.Application;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
+import org.bklvsc.myapplication.data.api.ContragentService;
 import org.bklvsc.myapplication.update_contragent.ToggleFavoriteResult;
+import org.bklvsc.myapplication.update_contragent.UpdateContragentRequest;
 import org.bklvsc.myapplication.update_contragent.UpdateContragentResult;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
 import retrofit2.Response;
 
 public class ContragentRepository extends Repository{

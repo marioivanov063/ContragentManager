@@ -2,10 +2,6 @@ package org.bklvsc.myapplication.auth;
 
 import android.content.Context;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
-import org.bklvsc.myapplication.AppDB;
 import org.bklvsc.myapplication.Repository;
 
 public class AuthRepository extends Repository {

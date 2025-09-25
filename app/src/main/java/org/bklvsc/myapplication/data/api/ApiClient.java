@@ -1,4 +1,4 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.data.api;
 
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;

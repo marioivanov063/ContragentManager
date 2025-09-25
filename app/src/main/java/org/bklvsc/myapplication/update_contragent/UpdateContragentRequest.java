@@ -1,6 +1,8 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.update_contragent;
 
 import com.google.gson.annotations.SerializedName;
+
+import org.bklvsc.myapplication.ContragentInfo;
 
 public class UpdateContragentRequest {
     @SerializedName("contragent")

@@ -1,4 +1,4 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.data.db;
 
 import android.content.Context;
 
@@ -6,8 +6,10 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
+import org.bklvsc.myapplication.ContragentInfo;
 import org.bklvsc.myapplication.auth.User;
-import org.bklvsc.myapplication.auth.UserDao;
+import org.bklvsc.myapplication.data.db.dao.UserDao;
+import org.bklvsc.myapplication.update_contragent.ContragentDao;
 
 @Database(entities = {ContragentInfo.class, User.class}, version = 2)
 public abstract class AppDB extends RoomDatabase {

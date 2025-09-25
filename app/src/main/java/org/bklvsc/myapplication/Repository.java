@@ -2,20 +2,16 @@ package org.bklvsc.myapplication;
 
 import android.content.Context;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
-import java.util.List;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
+import org.bklvsc.myapplication.data.api.ApiClient;
+import org.bklvsc.myapplication.data.api.ContragentService;
+import org.bklvsc.myapplication.data.db.AppDB;
 
 public abstract class Repository {
-    protected static ContragentService apiService = ApiClient.getConnection();
+    protected static ContragentService apiService;
     protected static AppDB appDB;
-    protected static Executor readTaskExecutor = Executors.newFixedThreadPool(5);
-    protected  static Executor writeTaskExecutor = Executors.newSingleThreadExecutor();
 
     public Repository(Context context){
         appDB = AppDB.getDbInstance(context);
+        apiService = ApiClient.getConnection();
     }
 }

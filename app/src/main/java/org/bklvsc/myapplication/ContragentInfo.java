@@ -46,7 +46,6 @@ public class ContragentInfo implements Parcelable {
         Id = id;
         Email = email;
         Bulstat = bulstat;
-        //isFavourite = false;
     }
 
     public ContragentInfo() {}

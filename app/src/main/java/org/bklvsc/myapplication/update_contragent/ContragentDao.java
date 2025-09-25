@@ -1,6 +1,5 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.update_contragent;
 
-import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -8,9 +7,9 @@ import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
-import java.util.List;
+import org.bklvsc.myapplication.ContragentInfo;
 
-import retrofit2.Call;
+import java.util.List;
 
 @Dao
 public interface ContragentDao {

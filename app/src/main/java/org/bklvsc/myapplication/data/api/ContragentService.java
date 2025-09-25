@@ -1,4 +1,7 @@
-package org.bklvsc.myapplication;
+package org.bklvsc.myapplication.data.api;
+
+import org.bklvsc.myapplication.ContragentInfo;
+import org.bklvsc.myapplication.update_contragent.UpdateContragentRequest;
 
 import java.util.List;
 

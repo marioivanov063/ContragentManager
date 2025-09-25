@@ -3,10 +3,9 @@ package org.bklvsc.myapplication.update_contragent;
 import android.app.Application;
 
 import androidx.lifecycle.AndroidViewModel;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import org.bklvsc.myapplication.ApiClient;
+import org.bklvsc.myapplication.data.api.ApiClient;
 import org.bklvsc.myapplication.ContragentInfo;
 import org.bklvsc.myapplication.ContragentRepository;
 
