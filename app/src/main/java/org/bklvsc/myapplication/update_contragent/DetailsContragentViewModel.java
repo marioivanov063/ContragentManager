@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 
+import org.bklvsc.myapplication.data.UserManager;
 import org.bklvsc.myapplication.data.api.ApiClient;
 import org.bklvsc.myapplication.ContragentInfo;
 import org.bklvsc.myapplication.ContragentRepository;
@@ -17,13 +18,15 @@ public class DetailsContragentViewModel extends AndroidViewModel {
     private MutableLiveData<String> updateResult;
     private MutableLiveData<String> toggleFavoriteResult;
     private Executor executor;
+    private UserManager userManager;
 
     public DetailsContragentViewModel(Application application){
         super(application);
         repository = new ContragentRepository(ApiClient.getConnection(), application);
-        this.executor = Executors.newSingleThreadExecutor();
-        this.updateResult = new MutableLiveData<>();
-        this.toggleFavoriteResult = new MutableLiveData<>();
+        executor = Executors.newSingleThreadExecutor();
+        updateResult = new MutableLiveData<>();
+        toggleFavoriteResult = new MutableLiveData<>();
+        this.userManager = UserManager.getManager();
     }
 
     public MutableLiveData<String> getToggleFavoriteResult() {
@@ -43,10 +46,8 @@ public class DetailsContragentViewModel extends AndroidViewModel {
 
     public void toggleFavorite(ContragentInfo info){
         executor.execute(() -> {
-            ToggleFavoriteResult res = repository.toggleFavorite(info);
+            ToggleFavoriteResult res = repository.toggleFavorite(userManager.getUser().getUserId(),info);
             toggleFavoriteResult.postValue(res.getMessage());
         });
     }
-
-
 }

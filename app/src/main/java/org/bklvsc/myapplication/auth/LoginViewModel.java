@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import org.bklvsc.myapplication.data.UserManager;
+
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -15,6 +17,7 @@ public class LoginViewModel extends AndroidViewModel {
     private MutableLiveData<RegisterState> registerState;
     private MutableLiveData<LoginState> loginState;
     private final Executor executor;
+    private UserManager userManager;
 
     public LoginViewModel(@NonNull Application application) {
         super(application);
@@ -22,6 +25,9 @@ public class LoginViewModel extends AndroidViewModel {
         this.executor = Executors.newSingleThreadExecutor();
         registerState = new MutableLiveData<>();
         loginState = new MutableLiveData<>();
+        userManager = UserManager.getManager();
+        User user = userManager.getUser();
+        if(user != null) loginState.setValue(LoginState.SUCCESS);
     }
 
     public void login(User user){
@@ -30,7 +36,7 @@ public class LoginViewModel extends AndroidViewModel {
                 loginState.postValue(LoginState.BAD_CREDENTIALS);
                 return;
             }
-            loginState.postValue(repository.login(user));
+            loginState.postValue(repository.login(user, userManager));
         });
     }
 

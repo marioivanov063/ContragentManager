@@ -1,5 +1,6 @@
 package org.bklvsc.myapplication.update_contragent;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
@@ -13,18 +14,17 @@ import java.util.List;
 
 @Dao
 public interface ContragentDao {
-    @Query("SELECT * FROM contragent_info WHERE id = :id")
-    ContragentInfo getContragentById(int id);
-
     @Query("SELECT * FROM contragent_info")
-    List<ContragentInfo> getFavoriteContragents();
+    LiveData<List<ContragentInfo>> getContragents();
+
+    @Query("SELECT * FROM contragent_info WHERE id = :contragentId")
+    ContragentInfo getContragentById(Integer contragentId);
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    long insertContragentInFavorites(ContragentInfo contragent);
+    List<Long> insertContragentsInBatch(List<ContragentInfo> contragent);
 
     @Update
-    int updateContragentInFavorites(ContragentInfo contragent);
+    int updateContragent(ContragentInfo info);
 
-    @Delete
-    int removeContragentFromFavorites(ContragentInfo contragent);
+
 }

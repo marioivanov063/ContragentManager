@@ -7,14 +7,17 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
 import org.bklvsc.myapplication.ContragentInfo;
+import org.bklvsc.myapplication.UserFavorites;
 import org.bklvsc.myapplication.auth.User;
 import org.bklvsc.myapplication.auth.UserDao;
+import org.bklvsc.myapplication.data.db.dao.UserFavoritesDao;
 import org.bklvsc.myapplication.update_contragent.ContragentDao;
 
-@Database(entities = {ContragentInfo.class, User.class}, version = 2)
+@Database(entities = {ContragentInfo.class, User.class, UserFavorites.class}, version = 2)
 public abstract class AppDB extends RoomDatabase {
     public abstract ContragentDao contragentDao();
     public abstract UserDao userDao();
+    public abstract UserFavoritesDao userFavoritesDao();
     private volatile static AppDB DB_INSTANCE;
 
     public static AppDB getDbInstance(Context context){

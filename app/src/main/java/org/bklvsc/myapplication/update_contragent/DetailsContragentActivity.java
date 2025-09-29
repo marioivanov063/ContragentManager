@@ -19,7 +19,6 @@ public class DetailsContragentActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         initActivityCompenents();
-
     }
 
     private void initActivityCompenents(){

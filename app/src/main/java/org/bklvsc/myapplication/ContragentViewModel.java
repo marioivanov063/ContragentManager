@@ -1,15 +1,22 @@
 package org.bklvsc.myapplication;
 
+import static java.lang.Boolean.FALSE;
+
 import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
+import org.bklvsc.myapplication.data.ConnectivityLiveData;
+import org.bklvsc.myapplication.data.UserManager;
 import org.bklvsc.myapplication.data.api.ApiClient;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -18,26 +25,41 @@ import java.util.concurrent.Executors;
 
 public class ContragentViewModel extends AndroidViewModel {
     private final ContragentRepository repository;
-    private MutableLiveData<List<ContragentInfo>> loadedContragents;
+    private LiveData<List<ContragentInfo>> loadedContragents;
     private MutableLiveData<List<ContragentInfo>> filteredContragents;
     private MutableLiveData<String> errorFetchingContragents;
     private Handler handler;
-    //represents the current state
-    private MutableLiveData<Boolean> isFavoritesToggled;
     //Last filter runnable added to the queue of tasks to be executed by the main thread
     private FilterRunnable currentFilterRunnable;
     private Executor executor;
+    private UserManager userManager;
+    //represents the current state
+    private MutableLiveData<Boolean> isFavoritesToggled;
+    private ConnectivityLiveData isOnline;
+    private MediatorLiveData<Boolean> toggle;
 
+
+    public ConnectivityLiveData getConnectivity() {
+        return isOnline;
+    }
 
     public ContragentViewModel(Application application) {
         super(application);
         repository = new ContragentRepository(ApiClient.getConnection(), application);
         filteredContragents = new MutableLiveData<>();
         isFavoritesToggled = new MutableLiveData<>(false);
-        loadedContragents = new MutableLiveData<>();
         errorFetchingContragents = new MutableLiveData<>();
-        this.handler = new Handler(Looper.getMainLooper());
-        this.executor = Executors.newSingleThreadExecutor();
+        handler = new Handler(Looper.getMainLooper());
+        executor = Executors.newSingleThreadExecutor();
+        userManager = UserManager.getManager();
+        isOnline = new ConnectivityLiveData(application.getApplicationContext());
+        toggle = new MediatorLiveData<>();
+        setUpInitialToggleState();
+        loadedContragents = retrieveContragents();
+    }
+
+    public LiveData<String> getUsername(){
+        return new MutableLiveData<>(userManager.getUser().getUsername());
     }
 
     public LiveData<List<ContragentInfo>> getLoadedContragents(){
@@ -48,59 +70,59 @@ public class ContragentViewModel extends AndroidViewModel {
         return errorFetchingContragents;
     }
 
+    public LiveData<List<ContragentInfo>> getFilteredContragents() {
+        return filteredContragents;
+    }
+
     public LiveData<Boolean> getIsFavoritesToggled() {
         return isFavoritesToggled;
     }
 
-    public void toggleFavorites(){
-        isFavoritesToggled.setValue(Boolean.FALSE.equals(isFavoritesToggled.getValue()));
-        retrieveContragents();
+    public MediatorLiveData<Boolean> getToggle() {
+        return toggle;
     }
 
-    public void retrieveContragents() {
-        executor.execute(() -> {
-            /*
-            getContragents(true) -> retrieve favorites
-            getContragents(false) -> retrieve all
-             */
-            //boolean fetchFavorites = onStartUp ? Boolean.TRUE.equals(isFavoritesToggled.getValue()) : Boolean.FALSE.equals(isFavoritesToggled.getValue());
-            RetrieveContragentsResult res;
-            if (Boolean.TRUE.equals(isFavoritesToggled.getValue()))
-                res = repository.getFavoriteContragents();
-            else res = repository.getAllContragents();
-            if (res.getContragents() != null) loadedContragents.postValue(res.getContragents());
-            else errorFetchingContragents.postValue("Unable to fetch favorites");
+    private void computeToggleState(){
+        boolean v = Boolean.FALSE.equals(isOnline.getValue()) || Boolean.TRUE.equals(isFavoritesToggled.getValue());
+        toggle.setValue(v);
+    }
+
+    private void setUpInitialToggleState() {
+        //The callback passed to the addSource method will be executed every time a change in the source occurs
+        toggle.addSource(isFavoritesToggled, (v) -> computeToggleState());
+        toggle.addSource(isOnline, (v) -> computeToggleState());
+    }
+
+    private LiveData<List<ContragentInfo>> retrieveContragents() {
+        /*Triggered each time the mediator changes value
+          Transforms the live data input, coming from the user toggling (toggleFavorite())
+          and the connection of the phone to internet (isOnline) into LiveData<List<ContragentInfo>>.
+          Using the MediatorLiveData<Boolean> allows us to add different sources of LiveData and have callbacks
+          react to that state changes. Each time the sources are changed, the computeToggleState and here we set
+          the value of the mediator. Here with Transformations.switchMap how will the transformation from LiveData<Boolean>.
+          to LiveData<List<ContragentInfo>> occur.
+          For this case we map true -> favorite contragents, false -> get all contragents
+         */
+        return Transformations.switchMap(toggle, (toggle) -> {
+            if(toggle) return repository.getFavoriteContragents(userManager.getUser().getUserId());
+            else return getAllContragents();
         });
-
     }
 
-
-            /*RetrieveContragentsResult res =
-                    repository.getContragents(onStartUp ? isFavoritesToggled.getValue() : !isFavoritesToggled.getValue());
-            if(res.getError() != null){
-                if(res.getError() instanceof ApiException) errorFetchingContragents.postValue(res.getError().getMessage());
-                else errorFetchingContragents.postValue("Unable to fetch favorite contragents");
+    private LiveData<List<ContragentInfo>> getAllContragents(){
+        executor.execute(() -> {
+            try {
+                repository.fillContragentInfo();
+            } catch (IOException e) {
+                errorFetchingContragents.postValue("Couldn't connect to api");
             }
-            else {
-                loadedContragents.postValue(res.getContragents());
-                errorFetchingContragents.postValue("");
-            }
-            isFavoritesToggled.postValue(res.getFavoriteToggle());*/
+        });
+        return repository.getContragentsFromDb();
+    }
 
-            /*if(res.getContragents() != null) {
-                isFavoritesToggled.postValue(res.getFavoriteToggle());
-                loadedContragents.postValue(res.getContragents());
-            }
-            else{
-                if(res.getError() instanceof IOException) errorFetchingContragents.postValue("Unable to fetch from API");
-                else{
-                    errorFetchingContragents.postValue("Unable to fetch from favorites");
-                }
-            }*/
-
-
-    public LiveData<List<ContragentInfo>> getFilteredContragents() {
-        return filteredContragents;
+    public void toggleFavorites(){
+        isFavoritesToggled.setValue(FALSE.equals(isFavoritesToggled.getValue()));
+        //retrieveContragents();
     }
 
     //Debouncing technique
@@ -126,6 +148,10 @@ public class ContragentViewModel extends AndroidViewModel {
             }
             filteredContragents.postValue(filteredInfo);
         }
+    }
+
+    public void logout(){
+        userManager.setUser(null);
     }
 
 }

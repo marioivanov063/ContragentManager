@@ -1,7 +1,13 @@
 package org.bklvsc.myapplication;
 
 import android.app.Application;
+import android.content.Context;
+import android.util.Log;
 
+import androidx.lifecycle.LiveData;
+
+import org.bklvsc.myapplication.auth.User;
+import org.bklvsc.myapplication.data.UserManager;
 import org.bklvsc.myapplication.data.api.ContragentService;
 import org.bklvsc.myapplication.update_contragent.ToggleFavoriteResult;
 import org.bklvsc.myapplication.update_contragent.UpdateContragentRequest;
@@ -9,76 +15,55 @@ import org.bklvsc.myapplication.update_contragent.UpdateContragentResult;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 import retrofit2.Response;
 
 public class ContragentRepository extends Repository{
-
-    public ContragentRepository(ContragentService service, Application application) {
-        super(application.getApplicationContext());
+    private final Executor executor;
+    public ContragentRepository(ContragentService service, Context context) {
+        super(context);
+        this.executor = Executors.newSingleThreadExecutor();
     }
 
-    public RetrieveContragentsResult getFavoriteContragents(){
-        try {
-            List<ContragentInfo> infos = appDB.contragentDao().getFavoriteContragents();
-            RetrieveContragentsResult res = new RetrieveContragentsResult(infos, true);
-            return res;
-        }catch (Exception e){
-            return new RetrieveContragentsResult(e, true);
-        }
+    public LiveData<List<ContragentInfo>> getFavoriteContragents(Integer userId){
+        LiveData<List<ContragentInfo>> infos = appDB.userFavoritesDao().getUserFavorites(userId);
+        return infos;
     }
 
-    public RetrieveContragentsResult getAllContragents(){
-        Response<List<ContragentInfo>> response = null;
-        try {
-            response = apiService.getContragents().execute();
-            if(!response.isSuccessful()) return new RetrieveContragentsResult(new ApiException(String.valueOf(response.code())), false);
-        } catch (IOException e) {
-            return new RetrieveContragentsResult(e,false);
-        }
-        return new RetrieveContragentsResult(response.body(), false);
-    }
-
-    //For main activity
-    /*public RetrieveContragentsResult getContragents(boolean favorites) {
-        RetrieveContragentsResult res;
-        if (favorites){
-            res = getFavoriteContragents();
-            return res;
-        }
-        try {
-            res = getAllContragents();
-        } catch (IOException e) {
-            res = getFavoriteContragents();
-        }catch (ApiException a){
-            res = new RetrieveContragentsResult(a, false);
-        }
-        return res;
-        /*apiService.getContragents().enqueue(new Callback<List<ContragentInfo>>() {
-            @Override
-            public void onResponse(Call<List<ContragentInfo>> call, Response<List<ContragentInfo>> response) {
-                if(response.isSuccessful()) {
-                    List<ContragentInfo> contragents = response.body();
-                    //contragents.forEach(contragentInfo -> Log.d("Contragent", contragentInfo.toString()));
-                    data.postValue(contragents);
-                }
+    public LiveData<List<ContragentInfo>> getAllContragents() {
+        /*executor.execute(() -> {
+            try {
+                Response<List<ContragentInfo>> response = apiService.getContragents().execute();
+                List<Long> add = appDB.contragentDao().insertContragentsInBatch(response.body());
+                add.forEach((v) -> Log.e("Helooooooooooooooooo", String.valueOf(v)));
+            } catch (IOException e) {
+                System.out.println("henlo.");
+                throw new IllegalArgumentException();
+                //Api not reacheable, return favorites return getFavoriteContragents();
             }
-            @Override
-            public void onFailure(Call<List<ContragentInfo>> call, Throwable t) {
-                readTaskExecutor.execute(() -> {
-                    List<ContragentInfo> infos = appDB.contragentDao().getFavoriteContragents();
-                    data.postValue(infos);
-                });
-            }
-        });
-    }*/
+        });*/
+
+        return appDB.contragentDao().getContragents();
+    }
+
+    public LiveData<List<ContragentInfo>> getContragentsFromDb(){
+        return appDB.contragentDao().getContragents();
+    }
+
+    public void fillContragentInfo() throws IOException {
+        Response<List<ContragentInfo>> response = apiService.getContragents().execute();
+        List<Long> add = appDB.contragentDao().insertContragentsInBatch(response.body());
+        add.forEach((v) -> Log.e("Helooooooooooooooooo", String.valueOf(v)));
+    }
 
     public UpdateContragentResult updateContragent(ContragentInfo contragentInfo){
         UpdateContragentRequest request = new UpdateContragentRequest(contragentInfo);
         try {
             Response<Boolean> response = apiService.updateContragent(request).execute();
             if(response.isSuccessful()){
-                appDB.contragentDao().updateContragentInFavorites(contragentInfo);
+                appDB.contragentDao().updateContragent(contragentInfo);
                 return UpdateContragentResult.UPDATE_SUCCESSFUL;
             }
             return UpdateContragentResult.UPDATE_FAILED;
@@ -88,17 +73,11 @@ public class ContragentRepository extends Repository{
     }
 
 
-    public ToggleFavoriteResult toggleFavorite(ContragentInfo info) {
-        ContragentInfo contragent = appDB.contragentDao().getContragentById(info.getId());
-        if(contragent == null) {
-            long id = appDB.contragentDao().insertContragentInFavorites(info);
-            if (id != -1) return new ToggleFavoriteResult("Added successfully");
-            else return new ToggleFavoriteResult("Unable to add");
-        }
-        else{
-            int nRemoved = appDB.contragentDao().removeContragentFromFavorites(info);
-            if (nRemoved > 0)  return new ToggleFavoriteResult("Removed successfully");
-            else return new ToggleFavoriteResult("Unable to add");
-        }
+    public ToggleFavoriteResult toggleFavorite(Integer userId, ContragentInfo info) {
+        long id = appDB.userFavoritesDao().insertContragentInFavorites(new UserFavorites(userId, info.getId()));
+        if (id != -1) return new ToggleFavoriteResult("Added successfully");
+        int nRemoved = appDB.userFavoritesDao().removeContragentFromFavorites(new UserFavorites(userId, info.getId()));
+        if (nRemoved > 0)  return new ToggleFavoriteResult("Removed successfully");
+        else return new ToggleFavoriteResult("Unable to add");
     }
 }

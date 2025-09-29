@@ -3,6 +3,7 @@ package org.bklvsc.myapplication.auth;
 import android.content.Context;
 
 import org.bklvsc.myapplication.Repository;
+import org.bklvsc.myapplication.data.UserManager;
 
 public class AuthRepository extends Repository {
 
@@ -13,16 +14,15 @@ public class AuthRepository extends Repository {
     public RegisterState register(User user){
         User u = appDB.userDao().getUserByUsername(user.getUsername());
         if(u != null) return RegisterState.USER_ALREADY_REGISTERED; //User already registered
-        user.hashPassword();
         long res = appDB.userDao().addUser(user);
         if(res != -1) return RegisterState.SUCCESS;
         return RegisterState.ERROR;
     }
 
-    public LoginState login(User user){
-        String hashedPassword = PasswordUtils.hashPassword(user.getPassword());
-        User u = appDB.userDao().getUserByUsernameAndPassword(user.getUsername(), hashedPassword);
+    public LoginState login(User user, UserManager manager){
+        User u = appDB.userDao().getUserByUsernameAndPassword(user.getUsername(), user.getPassword());
         if(u == null) return LoginState.BAD_CREDENTIALS;
+        manager.setUser(u);
         return LoginState.SUCCESS; //User found
     }
 }

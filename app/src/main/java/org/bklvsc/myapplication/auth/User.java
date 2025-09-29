@@ -1,6 +1,7 @@
 package org.bklvsc.myapplication.auth;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 /**
@@ -13,25 +14,16 @@ public final class User {
     private String username;
     private String password;
 
+    //Used by activity
     public User(Integer userId, String username, String password) {
         this.userId = userId;
         this.username = username;
-        this.password = password;
+        this.password = PasswordUtils.hashPassword(password);
     }
 
     public Integer getUserId() {return userId;}
 
-    public void hashPassword(){
-        password = PasswordUtils.hashPassword(this.password);
-    }
-
     public String getUsername() {return username;}
 
-    protected String getPassword(){return password;}
-
-    protected void setUserId(Integer userId){this.userId = userId;}
-
-    protected void setPassword(String password) {this.password = password;}
-
-    protected void setUsername(String username) {this.username = username;}
+    public String getPassword(){return password;}
 }
